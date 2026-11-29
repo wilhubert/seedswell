@@ -185,7 +185,10 @@ export async function getSeedsByIds(ids: string[]): Promise<Seed[]> {
   if (error) {
     throw new Error(`Seeds by id query failed: ${error.message}`);
   }
-  return boardOrder(data.map(mapProfileAndSeed));
+  // The watchlist keeps every watched seed, shipped or past its date —
+  // boardOrder's vanish rule is for the public board only, and the
+  // /watching page promises shipped seeds stay until unwatched.
+  return profileOrder(data.map(mapProfileAndSeed));
 }
 
 export async function getSeedWithLog(

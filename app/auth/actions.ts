@@ -3,18 +3,24 @@
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
+import { createClient } from "@supabase/supabase-js";
 import {
   createSupabaseServerClient,
   emailSigninOpen,
   requireUser,
 } from "@/lib/supabase-server";
+import { seedProfile } from "@/lib/profiles";
 
 const USERNAME_RE = /^[a-z0-9-]{3,30}$/;
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 // Same-origin relative paths only; anything else falls back to home.
+// Backslashes are rejected too: browsers parse "/\evil.com" as the
+// off-site authority evil.com, so a "\.." path is an open redirect.
 function safeNext(raw: string): string {
-  return raw.startsWith("/") && !raw.startsWith("//") ? raw : "/";
+  return raw.startsWith("/") && !raw.startsWith("//") && !raw.includes("\\")
+    ? raw
+    : "/";
 }
 
 async function requestOrigin(): Promise<string> {
@@ -82,14 +88,19 @@ export async function loginWithEmail(formData: FormData) {
   // same way the GitHub callback upserts on every sign-in.
   const username = (data.user.user_metadata?.user_name as string | undefined) ?? null;
   if (username) {
-    const { error: seedError } = await supabase.from("profiles").upsert(
-      { id: data.user.id, username, avatar_url: null, bio: null },
-      { onConflict: "id", ignoreDuplicates: true }
-    );
+    // A race can claim the username between register and first login;
+    // the fallback keeps the account usable instead of looping on
+    // ?error=profile-seed forever.
+    const seedError = await seedProfile(supabase, {
+      id: data.user.id,
+      username,
+      avatarUrl: null,
+      bio: null,
+    });
     if (seedError) {
       redirect(
         `/auth/login?error=profile-seed&message=${encodeURIComponent(
-          seedError.message
+          seedError
         )}`
       );
     }
@@ -226,12 +237,24 @@ export async function requestPasswordReset(formData: FormData) {
     redirect("/auth/login?error=invalid");
   }
 
-  const supabase = await createSupabaseServerClient();
+  // The reset link must be browser-independent: request it in one
+  // browser, open it in another. PKCE cannot do that — its code can only
+  // be exchanged by the browser holding the verifier — and @supabase/ssr
+  // pins flowType to "pkce", so this request goes out on a plain
+  // implicit-flow client (nothing to persist server-side). The email
+  // link then carries the recovery tokens in its URL hash, which
+  // /auth/reset ingests client-side in whatever browser opens it.
+  const url = process.env.SUPABASE_URL;
+  const anonKey = process.env.SUPABASE_ANON_KEY;
+  if (!url || !anonKey) {
+    throw new Error("SUPABASE_URL or SUPABASE_ANON_KEY is not set");
+  }
+  const supabase = createClient(url, anonKey, {
+    auth: { flowType: "implicit", persistSession: false },
+  });
   // Supabase answers identically whether the address has an account or not,
   // so the notice after this stays conditional on purpose — no enumeration.
   const { error } = await supabase.auth.resetPasswordForEmail(email, {
-    // The middleware (proxy.ts) exchanges the ?code= the link carries on
-    // any page, so the recovery session lands straight on the reset form.
     // The URL has to be in Supabase's Redirect URLs allowlist, like
     // /auth/callback already is.
     redirectTo: `${await requestOrigin()}/auth/reset`,

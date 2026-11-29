@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { createSupabaseServerClient } from "@/lib/supabase-server";
+import { seedProfile } from "@/lib/profiles";
 
 export async function GET(request: Request) {
   const { searchParams, origin } = new URL(request.url);
@@ -31,20 +32,18 @@ export async function GET(request: Request) {
     return new Response("GitHub did not provide a username", { status: 401 });
   }
 
-  // Seed the profile on first sign-in; later logins leave the row untouched.
-  const { error: seedError } = await supabase
-    .from("profiles")
-    .upsert(
-      {
-        id: user.id,
-        username: githubUsername,
-        avatar_url: (user.user_metadata?.avatar_url as string | undefined) ?? null,
-      },
-      { onConflict: "id", ignoreDuplicates: true }
-    );
+  // Seed the profile on first sign-in; later logins leave the row
+  // untouched. A taken username falls back to a suffixed name instead
+  // of failing every future sign-in.
+  const seedError = await seedProfile(supabase, {
+    id: user.id,
+    username: githubUsername,
+    avatarUrl: (user.user_metadata?.avatar_url as string | undefined) ?? null,
+    bio: null,
+  });
 
   if (seedError) {
-    return new Response(`Profile seeding failed: ${seedError.message}`, {
+    return new Response(`Profile seeding failed: ${seedError}`, {
       status: 500,
     });
   }

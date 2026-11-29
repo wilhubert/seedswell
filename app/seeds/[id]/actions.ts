@@ -101,9 +101,13 @@ export async function shipSeed(formData: FormData) {
 async function toggleWatch(formData: FormData, watch: boolean) {
   const projectId = String(formData.get("project_id") ?? "");
   const returnToRaw = String(formData.get("return_to") ?? "");
-  // Same-origin relative paths only; anything else falls back to the seed.
+  // Same-origin relative paths only; anything else falls back to the
+  // seed. Backslashes are rejected too — browsers treat "/\" like "//"
+  // and resolve it to an off-site host.
   const returnTo =
-    returnToRaw.startsWith("/") && !returnToRaw.startsWith("//")
+    returnToRaw.startsWith("/") &&
+    !returnToRaw.startsWith("//") &&
+    !returnToRaw.includes("\\")
       ? returnToRaw
       : `/seeds/${projectId}`;
   const { supabase, user } = await requireUser();

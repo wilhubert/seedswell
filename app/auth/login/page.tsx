@@ -39,8 +39,10 @@ const ERROR_MESSAGES: Record<string, string> = {
   "github-start": "GitHub sign-in failed to start. Try again.",
   "resend-failed": "Resending the confirmation email failed.",
   "reset-failed": "Sending the password reset email failed.",
+  "confirm-device":
+    "This reset link is out of date and can no longer be opened. Use Forgot? below to send a new one — new links open in any browser.",
   "confirm-exchange":
-    "Your email is confirmed, but opening the session failed — log in below and you are set.",
+    "This reset link was already used or has expired. Use Forgot? below to send a new one.",
   "profile-seed":
     "You are logged in, but creating your profile failed. Try logging in again.",
 };
@@ -70,8 +72,14 @@ export default async function LoginPage({
   // A state, not an error: registration succeeded, confirmation is pending.
   const needsConfirmation = "confirm-email" in search;
   const nextRaw = typeof search.next === "string" ? search.next : "/";
+  // Same rule as safeNext in actions.ts, including the backslash reject —
+  // this value rides into the forms and the register link.
   const next =
-    nextRaw.startsWith("/") && !nextRaw.startsWith("//") ? nextRaw : "/";
+    nextRaw.startsWith("/") &&
+    !nextRaw.startsWith("//") &&
+    !nextRaw.includes("\\")
+      ? nextRaw
+      : "/";
   // GitHub is the public front door; while email sign-in sits behind the
   // toggle, the email form and register link are absent.
   const closed = !emailSigninOpen();
