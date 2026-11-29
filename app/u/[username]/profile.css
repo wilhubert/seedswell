@@ -217,6 +217,7 @@
 }
 
 .seeds-col {
+  margin-top: 16px;
   display: flex;
   flex-direction: column;
   gap: 20px;

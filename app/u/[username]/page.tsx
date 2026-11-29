@@ -153,16 +153,16 @@ export default async function ProfilePage({
             profile.avatarUrl?.startsWith(
               "https://avatars.githubusercontent.com/",
             ) && (
-            <a
-              className="btn"
-              href={`https://github.com/${profile.username}`}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Visit on
-              <GitHubMark />
-            </a>
-          )}
+              <a
+                className="btn"
+                href={`https://github.com/${profile.username}`}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Visit on
+                <GitHubMark />
+              </a>
+            )}
           {isSelf && (
             <>
               <Link className="btn" href="/watching">
@@ -179,39 +179,39 @@ export default async function ProfilePage({
                   shows it only when the chip directly before it is
                   open. */}
               <form className="profile-edit__form" action={editProfile}>
-                  <label>
-                    Bio
-                    <textarea
-                      name="bio"
-                      defaultValue={profile.bio ?? ""}
-                      rows={3}
-                      maxLength={280}
-                      placeholder="a short description of your interests"
-                    />
-                  </label>
-                  <label>
-                    X handle
-                    <input
-                      name="x_handle"
-                      defaultValue={profile.xHandle ?? ""}
-                      placeholder="handle, with or without @"
-                    />
-                  </label>
-                  {/* Email-only accounts: no GitHub-synced avatar, so this
+                <label>
+                  Bio
+                  <textarea
+                    name="bio"
+                    defaultValue={profile.bio ?? ""}
+                    rows={3}
+                    maxLength={280}
+                    placeholder="a short description of your interests"
+                  />
+                </label>
+                <label>
+                  X handle
+                  <input
+                    name="x_handle"
+                    defaultValue={profile.xHandle ?? ""}
+                    placeholder="handle, with or without @"
+                  />
+                </label>
+                {/* Email-only accounts: no GitHub-synced avatar, so this
                       attaches a photo on the same save. The picker
                       downscales the file in the browser before submit;
                       an empty picker leaves the avatar as it is. */}
-                  {!githubLinked && (
-                    <label>
-                      Photo
-                      <AvatarPicker />
-                    </label>
-                  )}
-                  <div className="profile-edit__actions">
-                    <button className="btn" type="submit">
-                      save
-                    </button>
-                    {/* Irreversible: retyping the username is the
+                {!githubLinked && (
+                  <label>
+                    Photo
+                    <AvatarPicker />
+                  </label>
+                )}
+                <div className="profile-edit__actions">
+                  <button className="btn" type="submit">
+                    save
+                  </button>
+                  {/* Irreversible: retyping the username is the
                         confirmation; the action compares against the
                         signed-in user's own row, never the form. The
                         confirm input and button belong to the hidden
@@ -224,86 +224,88 @@ export default async function ProfilePage({
                         box and would push the chip out of the buttons
                         row — same reason the edit form is a sibling
                         of its chip above. */}
-                    <details className="profile-delete">
-                      <summary className="btn btn--danger">
-                        delete account
-                      </summary>
-                    </details>
-                    {/* Direct sibling of the details, so the
+                  <details className="profile-delete">
+                    <summary className="btn btn--danger">
+                      delete account
+                    </summary>
+                  </details>
+                  {/* Direct sibling of the details, so the
                         adjacent-sibling hide rule in the CSS matches;
                         flex-basis keeps it on its own full line below
                         the buttons when revealed. */}
-                    <div className="profile-delete__confirm">
-                      <p className="profile-delete__warning">
-                        This permanently removes your profile, seeds, build
-                        log and watcher list. There is no undo.
-                      </p>
-                      <label>
-                        Type your username to confirm
-                        <input
-                          name="confirm"
-                          form="delete-account"
-                          placeholder={`@${profile.username}`}
-                          autoComplete="off"
-                          required
-                        />
-                      </label>
-                      <button
-                        className="btn btn--danger"
-                        type="submit"
+                  <div className="profile-delete__confirm">
+                    <p className="profile-delete__warning">
+                      This permanently removes your profile, seeds, build log
+                      and watcher list. There is no undo.
+                    </p>
+                    <label>
+                      Type your username to confirm
+                      <input
+                        name="confirm"
                         form="delete-account"
-                      >
-                        delete my account
-                      </button>
-                    </div>
+                        placeholder={`@${profile.username}`}
+                        autoComplete="off"
+                        required
+                      />
+                    </label>
+                    <button
+                      className="btn btn--danger"
+                      type="submit"
+                      form="delete-account"
+                    >
+                      delete my account
+                    </button>
                   </div>
+                </div>
               </form>
               <form id="delete-account" action={deleteAccount} hidden />
             </>
           )}
         </div>
       </section>
-      <section className="seeds-col">
+      <div>
         <h2 className="seeds-col__head">SEEDS</h2>
-        {seeds.length === 0 ? (
-          <p className="seeds-col__empty">No seeds launched yet.</p>
-        ) : (
-          seeds.map((seed) => (
-            <SeedRow
-              key={seed.id}
-              seed={seed}
-              watch={{
-                watching: !!user && watched.has(seed.id),
-                disabled: !!user && seed.userId === user.id,
-                returnTo: `/u/${profile.username}`,
-                loggedIn: !!user,
-              }}
-            />
-          ))
-        )}
-        {canLaunch && (
-          <a
-            className="btn launch-seed"
-            href="/seeds/new"
-            aria-label="Launch a seed"
-          >
-            {/* Figma "Plus": a 38.4px glyph on a 50px tile, 2.5px
-                strokes inset 20.83% — matched in viewBox units. */}
-            <svg
-              width="38.4"
-              height="38.4"
-              viewBox="0 0 38.4 38.4"
-              aria-hidden="true"
-            >
-              <path
-                d="M19.2 8v22.4M8 19.2h22.4"
-                stroke="#000"
-                strokeWidth="2.5"
+        <section className="seeds-col">
+          {seeds.length === 0 ? (
+            <p className="seeds-col__empty">No seeds launched yet.</p>
+          ) : (
+            seeds.map((seed) => (
+              <SeedRow
+                key={seed.id}
+                seed={seed}
+                watch={{
+                  watching: !!user && watched.has(seed.id),
+                  disabled: !!user && seed.userId === user.id,
+                  returnTo: `/u/${profile.username}`,
+                  loggedIn: !!user,
+                }}
               />
-            </svg>
-          </a>
-        )}
-      </section>
+            ))
+          )}
+          {canLaunch && (
+            <a
+              className="btn launch-seed"
+              href="/seeds/new"
+              aria-label="Launch a seed"
+            >
+              {/* Figma "Plus": a 38.4px glyph on a 50px tile, 2.5px
+                strokes inset 20.83% — matched in viewBox units. */}
+              <svg
+                width="38.4"
+                height="38.4"
+                viewBox="0 0 38.4 38.4"
+                aria-hidden="true"
+              >
+                <path
+                  d="M19.2 8v22.4M8 19.2h22.4"
+                  stroke="#000"
+                  strokeWidth="2.5"
+                />
+              </svg>
+            </a>
+          )}
+        </section>
+      </div>
     </main>
   );
 }
