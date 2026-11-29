@@ -9,6 +9,11 @@
 }
 
 .profile-card {
+  /* Align the card's top with the first seed row's top, not the SEEDS
+     heading above it: 51px = the head's 35px height + the seeds
+     column's 16px top margin. Side-by-side layout only — the stacked
+     breakpoints below reset it. */
+  margin-top: 51px;
   background: var(--card);
   border: 0.5px solid var(--line);
   border-radius: 20px;
@@ -45,11 +50,21 @@
   font-weight: 400;
 }
 
+/* The name always sits on one line: ProfileName measures the rendered
+   @username and shrinks it via --name-scale (1 until it measures),
+   with 35px as the ceiling. flex: 1 + min-width: 0 lets the heading
+   claim exactly the leftover width beside the avatar, and the
+   ellipsis is only the no-JS fallback — with the fit applied, the
+   full name always shows. */
 .profile-card__name {
-  font-size: 35px;
+  font-size: calc(35px * var(--name-scale, 1));
   font-weight: 400;
   line-height: 52px;
-  overflow-wrap: anywhere;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  flex: 1;
+  min-width: 0;
 }
 
 .profile-card__bio {
@@ -223,10 +238,19 @@
   gap: 20px;
 }
 
+/* Column eyebrow: caps + tracking so it reads as a label hanging above
+   the rows, not a heading in the content. The muted count makes it
+   self-describing: "SEEDS · 3" at a glance. */
 .seeds-col__head {
   height: 35px;
   font-size: 20px;
   font-weight: 800;
+  letter-spacing: 0.06em;
+}
+
+.seeds-col__head-count {
+  color: var(--muted);
+  font-weight: 400;
 }
 
 .seeds-col__empty {
@@ -322,6 +346,12 @@
     gap: 39px;
     padding: 0 24px 120px;
   }
+
+  /* Stacked: no seed row sits beside the card, so the side-by-side
+     alignment offset comes off. */
+  .profile-card {
+    margin-top: 0;
+  }
 }
 
 @media (max-width: 520px) {
@@ -338,6 +368,7 @@
   }
 
   .profile-card {
+    margin-top: 0;
     padding: 20px;
     gap: 25px;
   }
@@ -358,6 +389,6 @@
   }
 
   .profile-card__name {
-    font-size: 25px;
+    font-size: calc(25px * var(--name-scale, 1));
   }
 }

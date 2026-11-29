@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import SeedRow from "@/components/SeedRow";
 import AvatarPicker from "@/components/AvatarPicker";
+import ProfileName from "@/components/ProfileName";
 import { avatarSrc } from "@/lib/avatar";
 import {
   getProfileByUsername,
@@ -126,7 +127,7 @@ export default async function ProfilePage({
               {profile.username.slice(0, 1).toUpperCase()}
             </div>
           )}
-          <h1 className="profile-card__name">@{profile.username}</h1>
+          <ProfileName username={profile.username} />
         </div>
         {profile.bio && <p className="profile-card__bio">{profile.bio}</p>}
         <div className="profile-card__links">
@@ -264,7 +265,9 @@ export default async function ProfilePage({
         </div>
       </section>
       <div>
-        <h2 className="seeds-col__head">SEEDS</h2>
+        <h2 className="seeds-col__head">
+          SEEDS <span className="seeds-col__head-count">· {seeds.length}</span>
+        </h2>
         <section className="seeds-col">
           {seeds.length === 0 ? (
             <p className="seeds-col__empty">No seeds launched yet.</p>

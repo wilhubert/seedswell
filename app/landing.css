@@ -58,6 +58,10 @@
   flex-direction: column;
   gap: 44px;
 }
+/* Landing eyebrow: same caps + 0.06em tracking treatment as the
+   profile and seed page labels, but at the quiet 16px tier — the
+   eyebrow role, not the bold column-head size. text-transform keeps
+   the copy sentence-case in the source. */
 .board__title {
   max-width: 1064px;
   padding: 0 24px;
@@ -66,6 +70,8 @@
   display: flex;
   flex-direction: column;
   opacity: 0.8;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
 }
 
 .board__empty {

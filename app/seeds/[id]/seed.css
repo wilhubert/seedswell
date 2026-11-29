@@ -36,11 +36,18 @@
   height: 35px;
 }
 
+/* Column eyebrow, matched with the profile page's SEEDS head: caps +
+   tracking, muted count beside it ("FOUNDER ACTIVITIES · 3"). */
 .project-col-head__label {
   font-weight: 800;
   font-size: 20px;
-  /* height: 35px; */
   color: var(--ink);
+  letter-spacing: 0.06em;
+}
+
+.project-col-head__label-count {
+  color: var(--muted);
+  font-weight: 400;
 }
 
 .project-col-head__action {
@@ -58,12 +65,15 @@
   padding: 11px 14px 40px;
 }
 
-/* Section labels (STORY, BUILD LOG, UPDATES): muted, quiet, 16px. */
+/* Section labels (STORY, BUILD LOG, UPDATES): muted, quiet, 16px,
+   tracked like the bold column eyebrows above — same label role,
+   quieter scale. */
 .project-panel h2 {
   font-size: 16px;
   font-weight: 400;
   line-height: 21px;
   color: var(--muted);
+  letter-spacing: 0.06em;
   margin-top: 40px;
 }
 

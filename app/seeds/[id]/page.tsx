@@ -186,7 +186,12 @@ export default async function SeedPage({
         </div>
         <div className="project-col">
           <div className="project-col-head">
-            <span className="project-col-head__label">FOUNDER ACTIVITIES</span>
+            <span className="project-col-head__label">
+              FOUNDER ACTIVITIES{" "}
+              <span className="project-col-head__label-count">
+                · {posts.length}
+              </span>
+            </span>
             {isOwner && (
               <details className="composer">
                 <summary>post</summary>
