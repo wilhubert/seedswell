@@ -44,26 +44,24 @@ export default async function Home() {
       <div>
         <span className="board__title">Seeds on the clock</span>
         <section className="board">
-          <div>
-            {seeds.length === 0 ? (
-              <p className="board__empty">
-                Nothing launched yet — be the first seed on the board.
-              </p>
-            ) : (
-              seeds.map((seed) => (
-                <SeedRow
-                  key={seed.id}
-                  seed={seed}
-                  watch={{
-                    watching: !!user && watched.has(seed.id),
-                    disabled: !!user && seed.userId === user.id,
-                    returnTo: "/",
-                    loggedIn: !!user,
-                  }}
-                />
-              ))
-            )}
-          </div>
+          {seeds.length === 0 ? (
+            <p className="board__empty">
+              Nothing launched yet — be the first seed on the board.
+            </p>
+          ) : (
+            seeds.map((seed) => (
+              <SeedRow
+                key={seed.id}
+                seed={seed}
+                watch={{
+                  watching: !!user && watched.has(seed.id),
+                  disabled: !!user && seed.userId === user.id,
+                  returnTo: "/",
+                  loggedIn: !!user,
+                }}
+              />
+            ))
+          )}
         </section>
       </div>
     </main>
