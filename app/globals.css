@@ -175,6 +175,18 @@ a {
   flex-shrink: 0;
 }
 
+/* Avatarless fallback: the profile card's teal initial circle, scaled
+   to the row's avatar (initial-to-circle ratio matches the profile
+   card's 96px-in-162px). */
+.seed-row__avatar--initial {
+  background: #07828d;
+  color: #79eef8;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+}
+
 .seed-row__name {
   font-weight: 700;
   font-size: 18px;
@@ -355,6 +367,10 @@ a {
 .seed-row:not(.seed-row--card) .seed-row__avatar {
   width: 30px;
   height: 30px;
+}
+
+.seed-row:not(.seed-row--card) .seed-row__avatar--initial {
+  font-size: 18px;
 }
 
 @media (max-width: 520px) {
@@ -591,6 +607,10 @@ a {
   .seed-row:not(.seed-row--card) .seed-row__avatar {
     width: 15px;
     height: 15px;
+  }
+
+  .seed-row:not(.seed-row--card) .seed-row__avatar--initial {
+    font-size: 9px;
   }
 
   .seed-row:not(.seed-row--card) .seed-row__counter-stack {

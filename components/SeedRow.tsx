@@ -166,12 +166,21 @@ export default function SeedRow({
       {/* The username is a profile link, not a seed link — @owner points
           at /u/{owner} everywhere the row shows it. */}
       <Link href={`/u/${seed.owner}`} className="seed-row__who">
-        {seed.avatarUrl && (
+        {seed.avatarUrl ? (
           <img
             src={avatarSrc(seed.avatarUrl, 30)}
             alt=""
             className="seed-row__avatar"
           />
+        ) : (
+          // Same avatarless fallback as the profile card: a teal circle
+          // carrying the owner's uppercase initial, at row scale.
+          <span
+            className="seed-row__avatar seed-row__avatar--initial"
+            aria-hidden="true"
+          >
+            {seed.owner.slice(0, 1).toUpperCase()}
+          </span>
         )}
         <span className="seed-row__owner">@{seed.owner}</span>
       </Link>
