@@ -39,7 +39,7 @@
   background: var(--blue);
   font-weight: 500;
   font-size: 18px;
-  padding: 0 20px; 
+  padding: 0 20px;
 }
 
 .promo {
@@ -52,11 +52,20 @@
    padding sits outside it, so every row renders at the true width. */
 .board {
   max-width: 1064px;
-  margin: 150px auto 120px;
+  margin: 10px auto 10px;
   padding: 0 24px;
   display: flex;
   flex-direction: column;
   gap: 44px;
+}
+.board__title {
+  max-width: 1064px;
+  padding: 0 24px;
+  margin: 130px auto 14px;
+  color: var(--muted);
+  display: flex;
+  flex-direction: column;
+  opacity: 0.8;
 }
 
 .board__empty {
@@ -84,7 +93,7 @@
   }
 
   .hero {
-    padding: 40px 25px 40px;
+    padding: 50px 25px 80px;
   }
 
   .hero h1 {
@@ -95,9 +104,16 @@
   }
 
   .hero__sub {
-    font-size: 17px;
+    font-size: 16px;
     line-height: 1.5;
     margin: 16px 0 0;
+    opacity: 0.8;
+  }
+
+  .board__title {
+    padding: 0 24px;
+    margin-top: 70px;
+    color: var(--muted);
     opacity: 0.8;
   }
 
@@ -114,9 +130,8 @@
   }
 
   .board {
-    margin-top: 80px;
+    margin-top: 10px;
     margin-bottom: 90px;
-    padding: 0 14px;
     gap: 30px;
   }
 

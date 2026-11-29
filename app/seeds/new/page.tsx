@@ -1,4 +1,3 @@
-import { canLaunchSeeds } from "@/lib/supabase-server";
 import { createSupabaseServerClient } from "@/lib/supabase-server";
 import { launchSeed } from "./actions";
 import "./new-seed.css";
@@ -15,17 +14,16 @@ export default async function NewSeedPage({
     data: { user },
   } = await supabase.auth.getUser();
 
-  // Soft launch: viewing, registering and watching are open, launching is
-  // invite-only. Shown as a state, not hidden — an honest wall beats a
-  // silent bounce.
-  if (!canLaunchSeeds(user)) {
+  // Launching needs a signed-in account. Anonymous visitors get an honest
+  // wall instead of a silent bounce.
+  if (!user) {
     return (
       <main className="new-seed">
         <h1>Launch a seed</h1>
         <p className="new-seed__fixed">
-          Launching is invite-only while the swell warms up — the first seeds
-          are on me. You can still{" "}
-          <a href="/auth/register">create an account</a> to watch them grow.
+          Launching needs an account —{" "}
+          <a href="/auth/register">create one</a> or log in to start your
+          countdown.
         </p>
       </main>
     );

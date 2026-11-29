@@ -8,7 +8,6 @@ import {
   getSeedsForUser,
   getWatchedProjectIds,
 } from "@/lib/seeds";
-import { canLaunchSeeds } from "@/lib/supabase-server";
 import { createSupabaseServerClient } from "@/lib/supabase-server";
 import { editProfile, deleteAccount } from "./actions";
 import "./profile.css";
@@ -99,9 +98,9 @@ export default async function ProfilePage({
   const watched = user
     ? await getWatchedProjectIds(user.id)
     : new Set<string>();
-  // Soft launch: only allowlisted emails may launch, so the plus stays hidden
-  // from everyone else — anonymous visitors included.
-  const canLaunch = canLaunchSeeds(user);
+  // Any signed-in account may launch; the plus stays hidden from
+  // anonymous visitors only.
+  const canLaunch = !!user;
 
   return (
     <main className="profile-grid">

@@ -14,8 +14,8 @@ export default async function Home() {
     data: { user },
   } = await supabase.auth.getUser();
   // Any signed-in account — GitHub or email — goes straight to launching;
-  // anonymous visitors hit the registration funnel instead. The launcher
-  // allowlist in /seeds/new still decides who may actually launch.
+  // anonymous visitors hit the registration funnel instead. The sign-in
+  // wall in /seeds/new still stops anonymous visitors from launching.
   const watched = user
     ? await getWatchedProjectIds(user.id)
     : new Set<string>();
@@ -23,44 +23,49 @@ export default async function Home() {
   return (
     <main>
       <section className="hero">
-          <h1>
-            <span>Stop buying domains, start </span>
-            <span className="coral-highlight">shipping</span>
-          </h1>
-          <p className="hero__sub">
-            <span className="hero__sub-line">
-              Set a deadline. Go public.{" "}
-              <span className="hero__sub-tail">
-                Ride this swell to the top. 🏄
-              </span>
+        <h1>
+          <span>Stop buying domains, start </span>
+          <span className="coral-highlight">shipping</span>
+        </h1>
+        <p className="hero__sub">
+          <span className="hero__sub-line">
+            Set a deadline. Go public.{" "}
+            <span className="hero__sub-tail">
+              Ride this swell to the top. 🏄
             </span>
-          </p>
+          </span>
+        </p>
 
-          {/* Soft launch: registering an account to watch is open to
+        {/* Soft launch: registering an account to watch is open to
             everyone; launching stays invite-only at /seeds/new. */}
-          <JoinSwellButton href={user ? "/seeds/new" : "/auth/register"} />
-          <p className="promo">The first 50 seeds are on me!</p>
+        <JoinSwellButton href={user ? "/seeds/new" : "/auth/register"} />
+        <p className="promo">The first 50 seeds are on me!</p>
       </section>
-      <section className="board">
-        {seeds.length === 0 ? (
-          <p className="board__empty">
-            Nothing launched yet — be the first seed on the board.
-          </p>
-        ) : (
-          seeds.map((seed) => (
-            <SeedRow
-              key={seed.id}
-              seed={seed}
-              watch={{
-                watching: !!user && watched.has(seed.id),
-                disabled: !!user && seed.userId === user.id,
-                returnTo: "/",
-                loggedIn: !!user,
-              }}
-            />
-          ))
-        )}
-      </section>
+      <div>
+        <span className="board__title">Seeds on the clock</span>
+        <section className="board">
+          <div>
+            {seeds.length === 0 ? (
+              <p className="board__empty">
+                Nothing launched yet — be the first seed on the board.
+              </p>
+            ) : (
+              seeds.map((seed) => (
+                <SeedRow
+                  key={seed.id}
+                  seed={seed}
+                  watch={{
+                    watching: !!user && watched.has(seed.id),
+                    disabled: !!user && seed.userId === user.id,
+                    returnTo: "/",
+                    loggedIn: !!user,
+                  }}
+                />
+              ))
+            )}
+          </div>
+        </section>
+      </div>
     </main>
   );
 }

@@ -2,13 +2,13 @@
 
 import { randomBytes } from "node:crypto";
 import { redirect } from "next/navigation";
-import { requireLauncher } from "@/lib/supabase-server";
+import { requireUser } from "@/lib/supabase-server";
 import { seedIdentityOk } from "@/lib/seed-fields";
 
 export async function launchSeed(formData: FormData) {
-  // The page already walls off visitors who can't launch; this is the
+  // The page already walls off anonymous visitors; this is the
   // enforcement point.
-  const { supabase, user } = await requireLauncher();
+  const { supabase, user } = await requireUser();
 
   const name = String(formData.get("name") ?? "").trim();
   const tagline = String(formData.get("tagline") ?? "").trim();
