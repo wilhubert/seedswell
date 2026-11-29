@@ -180,6 +180,16 @@ export async function registerWithEmail(formData: FormData) {
       `/auth/register?error=signup&message=${encodeURIComponent(error.message)}`
     );
   }
+  // An already-registered address gets a phantom user: HTTP 200, no error,
+  // an empty identities array — and no new account, no email sent. Sent on
+  // to the confirmation page that would claim an inbox trip that never
+  // happens; this is the honest, actionable answer instead. (One honest
+  // exception: re-registering an address whose account was just deleted
+  // returns the same shape while the signup does go through — the
+  // confirmation email still lands, and its link resolves everything.)
+  if (data.user && data.user.identities?.length === 0) {
+    redirect("/auth/register?error=email-exists");
+  }
   if (!data.session || !data.user) {
     // Email confirmation is on in Supabase: no session until the inbox
     // link is clicked. The dashboard setting decides this.

@@ -10,6 +10,8 @@ const ERROR_MESSAGES: Record<string, string> = {
   invalid:
     "That did not take — a username of 3–30 lowercase letters, numbers or hyphens, a valid email, and a password of at least 6 characters.",
   "username-taken": "This username is already taken.",
+  "email-exists":
+    "This email already has an account — log in instead, or use Forgot? on the login page if you lost its password.",
   signup: "Registration failed.",
 };
 

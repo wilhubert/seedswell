@@ -13,12 +13,9 @@ export default async function Home() {
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  // GitHub is the front door: only a GitHub-linked account can go
-  // straight to launching; anonymous or email-only visitors hit the
-  // registration funnel instead.
-  const githubLinked = !!user?.identities?.some(
-    (identity) => identity.provider === "github",
-  );
+  // Any signed-in account — GitHub or email — goes straight to launching;
+  // anonymous visitors hit the registration funnel instead. The launcher
+  // allowlist in /seeds/new still decides who may actually launch.
   const watched = user
     ? await getWatchedProjectIds(user.id)
     : new Set<string>();
@@ -41,9 +38,7 @@ export default async function Home() {
 
           {/* Soft launch: registering an account to watch is open to
             everyone; launching stays invite-only at /seeds/new. */}
-          <JoinSwellButton
-            href={githubLinked ? "/seeds/new" : "/auth/register"}
-          />
+          <JoinSwellButton href={user ? "/seeds/new" : "/auth/register"} />
           <p className="promo">The first 50 seeds are on me!</p>
       </section>
       <section className="board">
