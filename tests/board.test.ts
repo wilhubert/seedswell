@@ -4,6 +4,7 @@ import {
   boardOrder,
   counterLabel,
   counterStack,
+  PINNED_SEED_ID,
   profileOrder,
   seedStatus,
   type Seed,
@@ -195,6 +196,20 @@ test("board keeps a shipped seed under the live ones until its date", () => {
   assert.deepEqual(boardOrder([shipped, live]).map((s) => s.id), [
     "live",
     "shipped",
+  ]);
+});
+
+test("board keeps the pinned seedswell seed past its date", () => {
+  const pinned = makeSeed({
+    id: PINNED_SEED_ID,
+    plantedAt: new Date(Date.now() - 35 * DAY_MS),
+    shippedAt: new Date(Date.now() - 4 * DAY_MS),
+    shipDays: 31,
+  });
+  const live = makeSeed({ id: "live" });
+  assert.deepEqual(boardOrder([pinned, live]).map((s) => s.id), [
+    "live",
+    PINNED_SEED_ID,
   ]);
 });
 

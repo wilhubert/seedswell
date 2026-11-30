@@ -93,13 +93,21 @@ function deadline(seed: Seed): number {
   return seed.plantedAt.getTime() + seed.targetDays * DAY_MS;
 }
 
+// One-off promotional pin (human decision, Nov 30, launch day): the
+// seedswell seed itself stays on the board past its called date — an
+// exception to the vanish rule below. Taking it down is a deliberate
+// act: delete this id (and the pin exemption) and it goes.
+export const PINNED_SEED_ID = "6e864079-cfc2-44b9-a458-3fc4e4e09df7";
+
 // Board rule: live seeds sort nearest their called date first; a seed
 // vanishes once its date passes, shipped or not; a shipped seed still inside
 // its window lingers under the live ones with its receipt.
 export function boardOrder(seeds: Seed[]): Seed[] {
   const now = Date.now();
 
-  const visible = seeds.filter((seed) => deadline(seed) > now);
+  const visible = seeds.filter(
+    (seed) => deadline(seed) > now || seed.id === PINNED_SEED_ID,
+  );
   const live = visible
     .filter((seed) => !seed.shippedAt)
     .sort((a, b) => deadline(a) - deadline(b));
