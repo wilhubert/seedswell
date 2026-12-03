@@ -583,9 +583,12 @@ a {
   }
 
   .seed-row:not(.seed-row--card) .seed-row__name {
-    gap: 10px;
     font-size: 16px;
     line-height: 22px;
+    /* The pill is an absolute sibling pinned to this line's right end;
+       the reserve keeps a long name ellipsizing before it instead of
+       running under it (58px fits the widest label, "building"). */
+    padding-right: 58px;
   }
 
   .seed-row:not(.seed-row--card) .seed-row__tagline {
@@ -650,7 +653,15 @@ a {
     border-width: 0.5px;
   }
 
+  /* The mobile pill is a flat sibling of the seed link (an anchor can't
+     nest in an anchor), so it's pinned back onto the name line: flush
+     with the link's right edge (60px), vertically centered on the
+     22px name line that starts 5px from the row's top. It follows the
+     link in the DOM, so it paints and taps above it. */
   .seed-row:not(.seed-row--card) .seed-row__visit--mobile {
+    position: absolute;
+    top: 8.8px;
+    right: 60px;
     display: inline-flex;
   }
 

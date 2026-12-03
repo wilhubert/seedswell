@@ -25,11 +25,12 @@ type SeedRowProps = {
   watch?: WatchProps;
 };
 
-// The pill is rendered twice in the markup: beside the name (mobile) and
-// as its own flex slot in the row (desktop) — CSS can't reparent across
-// breakpoints, so the media query picks one per width. Only the desktop
-// copy links out: the mobile one sits inside the seed link and an anchor
-// can't nest in an anchor, so tapping it opens the seed page.
+// The pill is rendered twice in the markup: pinned onto the name line
+// (mobile) and as its own flex slot in the row (desktop) — CSS can't
+// reparent across breakpoints, so the media query picks one per width.
+// Both copies are flat siblings of the seed link (an anchor can't nest
+// in an anchor), so both link out when the ship carried a URL; the
+// mobile media query positions the mobile copy back onto the name line.
 function statusPill(
   status: SeedStatus,
   shipUrl: string | null | undefined,
@@ -59,7 +60,7 @@ function statusPill(
         </svg>
       </>
     );
-    return shipUrl && slot === "desktop" ? (
+    return shipUrl ? (
       <a
         className={className}
         href={shipUrl}
@@ -149,13 +150,10 @@ export default function SeedRow({
             </span>
           )}
           <span className="seed-row__info">
-            {/* Mobile status pill sits beside the name: grey building,
-                green built, outlined dropped. The name text has its own
-                span so the flexed row ellipsizes the text and never
-                clips the pill. */}
+            {/* The name text has its own span so the flexed row
+                ellipsizes the text at its cell's edge. */}
             <span className="seed-row__name">
               <span className="seed-row__name-text">{seed.name}</span>
-              {statusPill(status, seed.shipUrl, "mobile")}
             </span>
             {seed.tagline && (
               <span className="seed-row__tagline">{seed.tagline}</span>
@@ -163,6 +161,12 @@ export default function SeedRow({
           </span>
         </span>
       </Link>
+      {/* Mobile status pill: a flat sibling like the desktop one — it
+          can't sit inside the seed link (no nested anchors). The mobile
+          media query pins it onto the name line, flush with the link's
+          right edge; a built seed links out to its live site from
+          here. */}
+      {statusPill(status, seed.shipUrl, "mobile")}
       {/* The username is a profile link, not a seed link — @owner points
           at /u/{owner} everywhere the row shows it. */}
       <Link href={`/u/${seed.owner}`} className="seed-row__who">
