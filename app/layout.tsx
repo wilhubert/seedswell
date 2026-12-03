@@ -3,9 +3,26 @@ import { Analytics } from "@vercel/analytics/react";
 import Header from "@/components/Header";
 import "./globals.css";
 
+const SITE_URL = "https://seedswell.app";
+
 export const metadata: Metadata = {
-  title: "Seedswell",
+  metadataBase: new URL(SITE_URL),
+  title: {
+    default: "Seedswell",
+    template: "%s · Seedswell",
+  },
   description: "A public countdown board for people building software.",
+  openGraph: {
+    type: "website",
+    siteName: "Seedswell",
+  },
+  // Title/description are left unset here so they fall back to the
+  // page's metadata — a shared seed link shows the seed's name, not
+  // the site title. The card image itself comes from the
+  // opengraph-image.tsx file conventions.
+  twitter: {
+    card: "summary_large_image",
+  },
 };
 
 export default function RootLayout({

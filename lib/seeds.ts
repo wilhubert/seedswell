@@ -191,9 +191,18 @@ export async function getSeedsByIds(ids: string[]): Promise<Seed[]> {
   return profileOrder(data.map(mapProfileAndSeed));
 }
 
+// Seed ids are uuids; anything else (bad paste, junk path) would make
+// Postgres reject the query with 22P02 instead of just returning no
+// row — so the check happens before the database is involved.
+const UUID_RE =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 export async function getSeedWithLog(
   id: string
 ): Promise<{ seed: Seed; commits: Commit[] } | null> {
+  if (!UUID_RE.test(id)) {
+    return null;
+  }
   const { data: row, error } = await getSupabase()
     .from("projects")
     .select(SEED_SELECT)

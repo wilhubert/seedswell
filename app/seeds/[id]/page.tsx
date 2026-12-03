@@ -1,9 +1,10 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import SeedRow from "@/components/SeedRow";
 import BuildSpark, { type SparkDay } from "@/components/BuildSpark";
 import { avatarSrc } from "@/lib/avatar";
-import { DAY_MS } from "@/lib/board";
+import { counterLabel, DAY_MS } from "@/lib/board";
 import { getSeedPosts, getSeedWithLog, getWatchers, isWatching } from "@/lib/seeds";
 import { createSupabaseServerClient } from "@/lib/supabase-server";
 import { deleteUpdate, postUpdate, shipSeed } from "./actions";
@@ -24,6 +25,30 @@ const ERROR_MESSAGES: Record<string, string> = {
   "delete-blocked":
     "Could not delete that update — apply the seed_posts delete policy (supabase/migrations/0009_seed_posts_delete.sql) to the database.",
 };
+
+// The share-link identity of a seed page: the seed's own name and
+// story, with the computed counter as the fallback description.
+// The page below re-fetches the seed — one extra read-only query is
+// the price of correct unfurled links.
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}): Promise<Metadata> {
+  const { id } = await params;
+  const result = await getSeedWithLog(id);
+  if (!result) {
+    return {};
+  }
+  const { seed } = result;
+  const description =
+    seed.tagline ?? `${seed.name} is ${counterLabel(seed)} on Seedswell.`;
+  return {
+    title: seed.name,
+    description,
+    openGraph: { title: seed.name, description, url: `/seeds/${seed.id}` },
+  };
+}
 
 // Figma log stamps: "08 Nov 08:29 UTC" — git times render in UTC.
 const MONTHS = [

@@ -17,7 +17,7 @@ export type Seed = {
 };
 
 export const DAY_MS = 86_400_000;
-const HOUR_MS = 3_600_000;
+export const HOUR_MS = 3_600_000;
 
 // The day number a seed is on: day 1 runs from planting through the first
 // 24h. Shared by the counter and the ship receipt, which "records the
