@@ -34,9 +34,9 @@ function statusPill(status: SeedStatus, shipUrl: string | null | undefined) {
   const className = `seed-row__visit seed-row__visit--${status}`;
 
   if (status === "built" || status === "delayed") {
-    // The label is the receipt: "built" inside the window, "delayed"
+    // The label is the receipt: "shipped" inside the window, "delayed"
     // past it — green for on-time ships, orange for late ones.
-    const label = status === "delayed" ? "delayed" : "built";
+    const label = status === "delayed" ? "delayed" : "shipped";
     const contents = (
       <>
         {label}
