@@ -29,10 +29,8 @@ export default async function Home() {
         </h1>
         <p className="hero__sub">
           <span className="hero__sub-line">
-            Set a deadline. Go public.{" "}
-            <span className="hero__sub-tail">
-              Ride this swell to the top. 🏄
-            </span>
+            Pick 24 hours, a week, or 30 days. Your seed goes public and climbs
+            as time runs out.
           </span>
         </p>
 

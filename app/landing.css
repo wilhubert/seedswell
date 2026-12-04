@@ -23,14 +23,6 @@
   display: inline;
 }
 
-.hero__sub-tail {
-  display: inline;
-}
-
-.hero__surf {
-  display: none;
-}
-
 .btn--join {
   height: 52px;
   margin-top: 48px;
