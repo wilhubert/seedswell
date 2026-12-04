@@ -8,6 +8,11 @@ export const dynamic = "force-dynamic";
 
 export default async function Home() {
   const seeds = await getBoardSeeds();
+  // boardOrder hands back live seeds first, shipped ones after; the
+  // page splits that order into two sections so each state gets its
+  // own eyebrow — the clock section above, the shipped one below.
+  const live = seeds.filter((seed) => !seed.shippedAt);
+  const shipped = seeds.filter((seed) => seed.shippedAt);
 
   const supabase = await createSupabaseServerClient();
   const {
@@ -44,12 +49,12 @@ export default async function Home() {
       <div>
         <span className="board__title">Seeds on the clock</span>
         <section className="board">
-          {seeds.length === 0 ? (
+          {live.length === 0 ? (
             <p className="board__empty">
               Nothing launched yet — be the first seed on the board.
             </p>
           ) : (
-            seeds.map((seed) => (
+            live.map((seed) => (
               <SeedRow
                 key={seed.id}
                 seed={seed}
@@ -63,6 +68,27 @@ export default async function Home() {
             ))
           )}
         </section>
+        {shipped.length > 0 && (
+          <>
+            <span className="board__title board__title--shipped">
+              Seeds that shipped
+            </span>
+            <section className="board">
+              {shipped.map((seed) => (
+                <SeedRow
+                  key={seed.id}
+                  seed={seed}
+                  watch={{
+                    watching: !!user && watched.has(seed.id),
+                    disabled: !!user && seed.userId === user.id,
+                    returnTo: "/",
+                    loggedIn: !!user,
+                  }}
+                />
+              ))}
+            </section>
+          </>
+        )}
       </div>
     </main>
   );

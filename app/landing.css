@@ -66,6 +66,12 @@
   letter-spacing: 0.06em;
 }
 
+/* The shipped eyebrow sits below the live board, not below the hero —
+   a row-gap's worth of clearance instead of the first title's 130px. */
+.board__title--shipped {
+  margin-top: 48px;
+}
+
 .board__empty {
   text-align: center;
   color: var(--muted);
@@ -115,6 +121,10 @@
     opacity: 0.8;
   }
 
+  .board__title--shipped {
+    margin-top: 34px;
+  }
+
   .hero__sub-line {
     display: block;
   }
@@ -129,8 +139,14 @@
 
   .board {
     margin-top: 10px;
-    margin-bottom: 90px;
     gap: 30px;
+  }
+
+  /* Only the last board on the page carries the bottom breathing room —
+     with the shipped section stacked below, the live board's rows end
+     a row-gap above its eyebrow instead of 90px. */
+  .board:last-of-type {
+    margin-bottom: 90px;
   }
 
   .board__empty {
