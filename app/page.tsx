@@ -29,8 +29,10 @@ export default async function Home() {
         </h1>
         <p className="hero__sub">
           <span className="hero__sub-line">
-            Pick 24 hours, a week, or 30 days. Your seed goes public and climbs
-            as time runs out.
+            Pick 24 hours, 1 week or 30 days.{" "}
+            <span className="hero__sub-tail">
+              Your launch climbs the public clock.
+            </span>
           </span>
         </p>
 
