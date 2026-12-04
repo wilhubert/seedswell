@@ -146,13 +146,6 @@ a {
   order: 3;
 }
 
-.seed-row__left {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-width: 0;
-}
-
 .seed-row__logo {
   width: 40px;
   height: 40px;
@@ -212,7 +205,6 @@ a {
 .seed-row__who {
   display: inline-flex;
   align-items: center;
-  justify-self: center;
   gap: 10px;
   flex-shrink: 0;
 }
@@ -315,16 +307,15 @@ a {
   padding: 0 26px 0 11px;
   display: grid;
   grid-template-columns:
-    minmax(0, 80px) minmax(0, 330px) auto
-    auto minmax(0, 50px);
+    80px minmax(0, 330px) 1fr
+    minmax(0, 100px) minmax(0, 50px);
   align-items: center;
-  column-gap: 21.6px;
+  column-gap: 45px;
+  justify-content: start;
 }
 
-/* The card's inner boxes fill the flexible track after the 40px logo,
-   so the name and description cut at the track edge. */
+/* The name and description fill the card track and cut at its edge. */
 .seed-row:not(.seed-row--card) .seed-row__link,
-.seed-row:not(.seed-row--card) .seed-row__left,
 .seed-row:not(.seed-row--card) .seed-row__info {
   flex: 1;
   min-width: 0;
@@ -419,11 +410,73 @@ a {
   height: 13px;
 }
 
-/* The pill is rendered twice in the markup: beside the name (mobile) and
-   as its own flex slot in the row (desktop). The media query decides
-   which copy shows. */
-.seed-row:not(.seed-row--card) .seed-row__visit--mobile {
-  display: none;
+/* The main wrapper holds the card's three pieces — logo link, head,
+   author link — so no anchor ever nests in another. It flattens by
+   default: the pieces drop into the row's grid as direct children and
+   the board and card layouts are untouched. The mobile media query
+   turns it into the grid that keeps the logo centered beside the head
+   and author lines instead. */
+.seed-row__main {
+  display: contents;
+}
+
+/* The head holds the seed link and the status pill (siblings — no
+   nested anchors). It flattens by default: the link and the pill drop
+   into the row's grid as direct children, so the board and card
+   layouts are untouched. The mobile media query turns it into the
+   name's flex line instead. */
+.seed-row__head {
+  display: contents;
+}
+
+/* Desktop cell pins for the row's children. The pill precedes the
+   author link in the DOM (both ride in the head), so auto-placement
+   alone would advance the cursor past the who-cell and wrap the
+   author link onto a second row — pin every child to its column in
+   the row's single line instead: counter, card, author, pill, watch.
+   On mobile the pieces keep their grid areas from the media query
+   (later in the file), the counter and watch chip are absolute, and
+   the pill rides the head's flex line, so these pins only ever act
+   on the desktop board. */
+.seed-row:not(.seed-row--card) .seed-row__counter-stack {
+  grid-row: 1;
+  grid-column: 1;
+}
+
+/* The logo's link shares the card track with the seed link: it sits
+   in the same cell, at the track's left edge, over the link's padded
+   logo zone. The link (later in the DOM) paints and taps above it,
+   and both point at the seed page — so the logo-link only carries
+   the visual; on mobile it's the real, clickable logo column. */
+.seed-row:not(.seed-row--card) .seed-row__logo-link {
+  grid-row: 1;
+  grid-column: 2;
+  justify-self: start;
+}
+
+.seed-row:not(.seed-row--card) .seed-row__link {
+  grid-row: 1;
+  grid-column: 2;
+  /* The logo's old spot inside the card (45px logo + its 12px gap)
+     survives as padding, so the name sits exactly where it did when
+     the logo lived inside the link. */
+  padding-left: 57px;
+}
+
+.seed-row:not(.seed-row--card) .seed-row__who {
+  grid-row: 1;
+  grid-column: 3;
+}
+
+.seed-row:not(.seed-row--card) .seed-row__visit {
+  grid-row: 1;
+  grid-column: 4;
+}
+
+.seed-row:not(.seed-row--card) > form,
+.seed-row:not(.seed-row--card) > .btn--watch {
+  grid-row: 1;
+  grid-column: 5;
 }
 
 .seed-row--card .seed-row__visit {
@@ -531,74 +584,140 @@ a {
     font-size: 12px;
   }
 
-  /* Seed row — Figma "Mobile-dark-seed1" */
+  /* Seed row — Figma "Mobile-dark-seed1", re-cut as three stacked
+     lines: name, description, user. The outer grid carries the
+     counter's 58px gutter and hands the rest to the main wrapper,
+     which lays the logo column beside the head and author lines and
+     keeps the logo centered between them at any row height. The head
+     becomes the name's flex line: the pill trails the name when it
+     fits beside it, and wraps under the name when the name is too
+     long to share the line — flex-wrap decides that from the items'
+     own sizes, no caps or reserves. The counter stack and the watch
+     chip keep their absolute slots; the 60px right padding holds the
+     watch chip's corner the way the link's old right inset did. */
   .seed-row:not(.seed-row--card) {
     position: relative;
-    height: 71px;
-    padding: 0;
+    height: auto;
+    min-height: 71px;
+    padding: 5px 60px 5px 0;
     border: 0.3px solid var(--line);
     border-radius: 5px;
+    display: grid;
+    grid-template-columns: 58px minmax(0, 1fr);
+    grid-template-areas: "gutter main";
+    column-gap: 0;
   }
 
-  .seed-row:not(.seed-row--card) .seed-row__link {
-    position: absolute;
-    left: 58px;
-    /* 60px clears the watch pill: 8.83px inset + ~45px content-sized
-       pill, leaving the name area its full width. */
-    right: 60px;
-    top: 5px;
-    bottom: 5px;
-    min-height: 0;
-    padding: 0;
-    align-items: stretch;
+  /* The main wrapper becomes the card's mobile layout: the logo's own
+     column on the left, the head and author lines stacked beside it.
+     The logo area spans both lines and self-centers, so the logo
+     stays vertically centered however tall the row grows (a wrapped
+     name, a missing tagline — any of it). The row-level align-items:
+     center would leave the wrapper shrunk to its content instead, so
+     it stretches to the row's full height first; the wrapper's own
+     space-between then pins the author line to the bottom edge like
+     the old absolute bottom: 5px pin did for rows without a
+     tagline. */
+  .seed-row:not(.seed-row--card) .seed-row__main {
+    grid-area: main;
+    align-self: stretch;
+    display: grid;
+    grid-template-columns: 44px 10px minmax(0, 1fr);
+    grid-template-areas:
+      "logo . head"
+      "logo . who";
+    grid-template-rows: auto auto;
+    column-gap: 0;
+    row-gap: 3px;
+    align-content: space-between;
   }
 
-  .seed-row:not(.seed-row--card) .seed-row__left {
-    flex: 1;
-    gap: 10px;
-    min-width: 0;
-    align-items: stretch;
+  .seed-row:not(.seed-row--card) .seed-row__logo-link {
+    grid-area: logo;
+    align-self: center;
   }
 
   .seed-row:not(.seed-row--card) .seed-row__logo {
     width: 44px;
     height: 50px;
     border-radius: 10px;
-    align-self: center;
   }
 
+  /* The seed link can't wrap the pill (no nested anchors), so its box
+     dissolves on mobile and the head becomes the shared flex line:
+     name, pill, then the tagline forced onto its own full-width line. */
+  .seed-row:not(.seed-row--card) .seed-row__link,
   .seed-row:not(.seed-row--card) .seed-row__info {
+    display: contents;
+  }
+
+  .seed-row:not(.seed-row--card) .seed-row__head {
+    grid-area: head;
     display: flex;
-    flex-direction: column;
-    justify-content: flex-start;
-    gap: 3px;
+    flex-wrap: wrap;
+    align-content: flex-start;
+    gap: 3px 10px;
     min-width: 0;
   }
 
-  .seed-row:not(.seed-row--card) .seed-row__who {
-    position: absolute;
-    left: 114px;
-    bottom: 5px;
-    gap: 5px;
-  }
-
   .seed-row:not(.seed-row--card) .seed-row__name {
+    flex: 0 1 auto;
+    min-width: 0;
     font-size: 16px;
     line-height: 22px;
-    /* The pill is an absolute sibling pinned to this line's right end;
-       the reserve keeps a long name ellipsizing before it instead of
-       running under it (58px fits the widest label, "building"). */
-    padding-right: 58px;
+    /* No max-width cap: the line decides. When the name and the pill
+       fit on one flex line together the pill trails the name's text;
+       when they don't, flex-wrap drops the pill onto its own line
+       under the name and the name takes the line's full width. */
   }
 
+  .seed-row:not(.seed-row--card) .seed-row__name-text {
+    white-space: normal;
+    /* Two lines, then the clamp's own ellipsis — a name longer than
+       the line wraps (and grows the row) instead of pushing the page
+       sideways. overflow-wrap keeps an unbreakable word from poking
+       past the cell. */
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow-wrap: anywhere;
+  }
+
+  .seed-row:not(.seed-row--card) .seed-row__visit {
+    /* Ordered after the name: beside it on the shared line, or under
+       it on the next one when the name claims the line for itself. */
+    order: 1;
+    flex: 0 0 auto;
+    align-self: center;
+    flex-shrink: 0;
+    height: 14.36px;
+    padding: 0 5px;
+    gap: 2px;
+    border-radius: 5px;
+    font-size: 11px;
+    line-height: 12px;
+  }
+
+  /* The tagline keeps its own full-width line under the name (and the
+     pill, when the pill dropped under the name). */
   .seed-row:not(.seed-row--card) .seed-row__tagline {
-    display: block;
+    order: 2;
+    flex: 0 1 100%;
+    min-width: 0;
     font-size: 11px;
     line-height: 14px;
     color: var(--muted);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+  }
+
+  .seed-row:not(.seed-row--card) .seed-row__who {
+    grid-area: who;
+    /* The base .seed-row__who centers in its desktop track; here it
+       fills its column so the owner ellipsizes at the row's edge.
+       The margin lands the user line where the old absolute
+       bottom: 5px pin put it, in a 71px row. */
+    justify-self: stretch;
+    margin-top: 3px;
+    gap: 5px;
   }
 
   .seed-row:not(.seed-row--card) .seed-row__owner {
@@ -633,17 +752,6 @@ a {
     line-height: 16px;
   }
 
-  .seed-row:not(.seed-row--card) .seed-row__visit {
-    flex-shrink: 0;
-    align-self: center;
-    height: 14.36px;
-    padding: 0 5px;
-    gap: 2px;
-    border-radius: 5px;
-    font-size: 11px;
-    line-height: 12px;
-  }
-
   .seed-row:not(.seed-row--card) .seed-row__visit svg {
     width: 8px;
     height: 8px;
@@ -651,22 +759,6 @@ a {
 
   .seed-row:not(.seed-row--card) .seed-row__visit--dropped {
     border-width: 0.5px;
-  }
-
-  /* The mobile pill is a flat sibling of the seed link (an anchor can't
-     nest in an anchor), so it's pinned back onto the name line: flush
-     with the link's right edge (60px), vertically centered on the
-     22px name line that starts 5px from the row's top. It follows the
-     link in the DOM, so it paints and taps above it. */
-  .seed-row:not(.seed-row--card) .seed-row__visit--mobile {
-    position: absolute;
-    top: 8.8px;
-    right: 60px;
-    display: inline-flex;
-  }
-
-  .seed-row:not(.seed-row--card) .seed-row__visit--desktop {
-    display: none;
   }
 
   .seed-row:not(.seed-row--card) .seed-row__pushes {
@@ -708,11 +800,18 @@ a {
      the top-right origin pins it to its reserved corner. */
   .seed-row:not(.seed-row--card) .btn--watch {
     position: absolute;
-    top: 9px;
+    top: 6px;
     right: 8.83px;
     padding: 0 8px;
     transform: scale(0.8);
     transform-origin: top right;
+  }
+
+  /* The watch form's button keeps its absolute corner slot; the form
+     itself is an empty in-flow box — park it in the counter's gutter
+     so the auto-placer can't spawn an implicit track. */
+  .seed-row:not(.seed-row--card) > form {
+    grid-area: gutter;
   }
 }
 

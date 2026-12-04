@@ -329,6 +329,21 @@
     align-self: center;
   }
 
+  /* The logo rides its own link, a separate flex item in the row;
+     pull it back so the name keeps its old 12px distance instead of
+     the row's 24px gap, and center it in the taller row. The board's
+     desktop rule pads the card link for the logo it overlays — the
+     profile's flex row carries the logo as a real item, so the pad
+     comes off here. */
+  .profile-grid .seed-row__logo-link {
+    margin-right: -12px;
+    align-self: center;
+  }
+
+  .profile-grid .seed-row:not(.seed-row--card) .seed-row__link {
+    padding-left: 0;
+  }
+
   .profile-grid .seed-row:not(.seed-row--card) .btn--watch {
     width: 50px;
   }

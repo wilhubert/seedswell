@@ -25,18 +25,13 @@ type SeedRowProps = {
   watch?: WatchProps;
 };
 
-// The pill is rendered twice in the markup: pinned onto the name line
-// (mobile) and as its own flex slot in the row (desktop) — CSS can't
-// reparent across breakpoints, so the media query picks one per width.
-// Both copies are flat siblings of the seed link (an anchor can't nest
-// in an anchor), so both link out when the ship carried a URL; the
-// mobile media query positions the mobile copy back onto the name line.
-function statusPill(
-  status: SeedStatus,
-  shipUrl: string | null | undefined,
-  slot: "mobile" | "desktop",
-) {
-  const className = `seed-row__visit seed-row__visit--${slot} seed-row__visit--${status}`;
+// The pill is one element in both layouts: a flat sibling of the seed
+// link (an anchor can't nest in an anchor), so a built ship still
+// links out to its live site from it. Desktop gives it its own grid
+// track in the row; the mobile media query re-places the same element
+// into the name row's grid area, right behind the name's text.
+function statusPill(status: SeedStatus, shipUrl: string | null | undefined) {
+  const className = `seed-row__visit seed-row__visit--${status}`;
 
   if (status === "built" || status === "delayed") {
     // The label is the receipt: "built" inside the window, "delayed"
@@ -80,9 +75,10 @@ function statusPill(
 
 // One component, one props shape: pages hand it the derived Seed and
 // the visitor's watch context; the counter, status pill and watch
-// button all fall out of those. The status pill is still rendered
-// twice in the markup (own slot on desktop, beside the name on
-// mobile) and CSS picks one per breakpoint.
+// button all fall out of those. The status pill renders once and
+// lands in its own track of the desktop row; the mobile media query
+// moves the same element into the name's flex line — behind the name
+// when it fits beside it, under the name when the name is too long.
 export default function SeedRow({
   seed,
   variant = "board",
@@ -112,11 +108,16 @@ export default function SeedRow({
 
   return (
     // One row, flat children: state counter, business card, author link,
-    // desktop status pill, pushes pill and watch button are siblings so
-    // the row can spread them evenly. A button can't live inside a link,
-    // and neither can a second anchor — hence the flat structure; the
-    // status pill is rendered twice (own slot on desktop, beside the
-    // name on mobile) and CSS picks one per breakpoint.
+    // pushes pill and watch button are siblings so the row can spread
+    // them evenly. A button can't live inside a link, and neither can a
+    // second anchor — hence the flat structure. The main wrapper holds
+    // the three card pieces — logo link, head, author link — so nothing
+    // can nest an anchor in another: it flattens on desktop, where the
+    // grid gives each piece its own track, and on mobile it lays them
+    // out as the logo-centered text column. The head inside it is the
+    // name's flex line: the pill trails the name when it fits beside
+    // it and drops under the name when the name is too long to share
+    // the line.
     <div className={`seed-row${variant === "card" ? " seed-row--card" : ""}`}>
       {/* The state text rides in data-tip — globals.css renders it as a
           styled bubble on hover (the native title tooltip can't be
@@ -140,8 +141,23 @@ export default function SeedRow({
           <span className="seed-row__time-unit">H</span>
         </span>
       </span>
-      <Link href={`/seeds/${seed.id}`} className="seed-row__link">
-        <span className="seed-row__left">
+      {/* The main wrapper carries the card's three pieces: the logo's
+          own link, the head (seed link + status pill), and the author
+          link. It flattens on desktop — the pieces drop back into the
+          row's grid as direct children — and on mobile it becomes the
+          grid that keeps the logo vertically centered beside the head
+          and author lines at any row height. */}
+      <div className="seed-row__main">
+        {/* The logo points at the seed page like the name link does; it
+            can't sit inside that link on mobile (the pill needs the
+            head's flow, and the head can't nest in an anchor), so it
+            carries its own link to the same place — labeled, since
+            the logo image itself is decorative. */}
+        <Link
+          href={`/seeds/${seed.id}`}
+          className="seed-row__logo-link"
+          aria-label={seed.name}
+        >
           {seed.logoUrl ? (
             <img src={seed.logoUrl} alt="" className="seed-row__logo" />
           ) : (
@@ -149,48 +165,56 @@ export default function SeedRow({
               {seed.name.slice(0, 1).toLowerCase()}
             </span>
           )}
-          <span className="seed-row__info">
-            {/* The name text has its own span so the flexed row
-                ellipsizes the text at its cell's edge. */}
-            <span className="seed-row__name">
-              <span className="seed-row__name-text">{seed.name}</span>
+        </Link>
+        {/* The head holds the seed link and the status pill. The pill
+            can't nest inside the link (no anchor in an anchor), so the
+            head is the smallest box both can share: it flattens on
+            desktop (the link and pill drop back into the row's grid as
+            direct children) and becomes the name's flex line on mobile,
+            where the pill trails the name — or sits under it, when the
+            name is too long to share the line with it. */}
+        <div className="seed-row__head">
+          <Link href={`/seeds/${seed.id}`} className="seed-row__link">
+            <span className="seed-row__info">
+              {/* The name text has its own span so the flexed row
+                  ellipsizes the text at its cell's edge. */}
+              <span className="seed-row__name">
+                <span className="seed-row__name-text">{seed.name}</span>
+              </span>
+              {seed.tagline && (
+                <span className="seed-row__tagline">{seed.tagline}</span>
+              )}
             </span>
-            {seed.tagline && (
-              <span className="seed-row__tagline">{seed.tagline}</span>
-            )}
-          </span>
-        </span>
-      </Link>
-      {/* Mobile status pill: a flat sibling like the desktop one — it
-          can't sit inside the seed link (no nested anchors). The mobile
-          media query pins it onto the name line, flush with the link's
-          right edge; a built seed links out to its live site from
-          here. */}
-      {statusPill(status, seed.shipUrl, "mobile")}
-      {/* The username is a profile link, not a seed link — @owner points
-          at /u/{owner} everywhere the row shows it. */}
-      <Link href={`/u/${seed.owner}`} className="seed-row__who">
-        {seed.avatarUrl ? (
-          <img
-            src={avatarSrc(seed.avatarUrl, 30)}
-            alt=""
-            className="seed-row__avatar"
-          />
-        ) : (
-          // Same avatarless fallback as the profile card: a teal circle
-          // carrying the owner's uppercase initial, at row scale.
-          <span
-            className="seed-row__avatar seed-row__avatar--initial"
-            aria-hidden="true"
-          >
-            {seed.owner.slice(0, 1).toUpperCase()}
-          </span>
-        )}
-        <span className="seed-row__owner">@{seed.owner}</span>
-      </Link>
-      {/* Desktop status pill: its own flex slot in the row, outside the
-          seed link — a built seed links out to its live site from here. */}
-      {statusPill(status, seed.shipUrl, "desktop")}
+          </Link>
+          {/* Status pill: a sibling of the seed link inside the head. On
+              desktop it lands in its own grid track; on mobile it sits
+              right behind the name when it fits, under the name when it
+              doesn't. A built seed links out to its live site from
+              here. */}
+          {statusPill(status, seed.shipUrl)}
+        </div>
+        {/* The username is a profile link, not a seed link — @owner points
+            at /u/{owner} everywhere the row shows it. */}
+        <Link href={`/u/${seed.owner}`} className="seed-row__who">
+          {seed.avatarUrl ? (
+            <img
+              src={avatarSrc(seed.avatarUrl, 30)}
+              alt=""
+              className="seed-row__avatar"
+            />
+          ) : (
+            // Same avatarless fallback as the profile card: a teal circle
+            // carrying the owner's uppercase initial, at row scale.
+            <span
+              className="seed-row__avatar seed-row__avatar--initial"
+              aria-hidden="true"
+            >
+              {seed.owner.slice(0, 1).toUpperCase()}
+            </span>
+          )}
+          <span className="seed-row__owner">@{seed.owner}</span>
+        </Link>
+      </div>
       <span className="seed-row__pushes">
         <svg
           className="seed-row__pushes-icon"
