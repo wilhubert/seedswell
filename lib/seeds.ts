@@ -19,7 +19,7 @@ export type SeedPost = {
 // watcher count for the watch button. The profile embed must name its FK:
 // watchers added a second projects→profiles path and PostgREST won't guess.
 const SEED_SELECT =
-  "id, user_id, name, tagline, logo_url, planted_at, target_days, push_count, shipped_at, ship_days, ship_url, connected_at, watchers(count), profiles!projects_user_id_fkey(username, avatar_url)";
+  "id, user_id, name, tagline, logo_url, planted_at, target_days, push_count, shipped_at, ship_days, ship_url, connected_at, github_repo, watchers(count), profiles!projects_user_id_fkey(username, avatar_url)";
 
 function mapProfileAndSeed(row: Record<string, unknown>): Seed {
   const profiles = row.profiles as
@@ -50,6 +50,7 @@ function mapProfileAndSeed(row: Record<string, unknown>): Seed {
     connectedAt: row.connected_at
       ? new Date(row.connected_at as string)
       : null,
+    githubRepo: (row.github_repo as string | null) ?? null,
     watchCount,
   };
 }

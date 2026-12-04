@@ -5,6 +5,7 @@ import { notFound, redirect } from "next/navigation";
 import { requireUser } from "@/lib/supabase-server";
 import { dayNumber } from "@/lib/board";
 import { seedIdentityOk } from "@/lib/seed-fields";
+import { normalizeRepoInput } from "@/lib/github-app";
 
 export async function editSeed(formData: FormData) {
   const projectId = String(formData.get("project_id") ?? "");
@@ -26,14 +27,21 @@ export async function editSeed(formData: FormData) {
   const name = String(formData.get("name") ?? "").trim();
   const tagline = String(formData.get("tagline") ?? "").trim();
   const logoUrl = String(formData.get("logo_url") ?? "").trim();
+  // owner/repo, a github.com URL, or empty — null means junk to fix.
+  const repo = normalizeRepoInput(String(formData.get("repo") ?? ""));
 
-  if (!seedIdentityOk(name, tagline, logoUrl)) {
+  if (!seedIdentityOk(name, tagline, logoUrl) || repo === null) {
     redirect(`/seeds/${projectId}/edit?error=invalid`);
   }
 
   const { error: updateError } = await supabase
     .from("projects")
-    .update({ name, tagline: tagline || null, logo_url: logoUrl || null })
+    .update({
+      name,
+      tagline: tagline || null,
+      logo_url: logoUrl || null,
+      github_repo: repo || null,
+    })
     .eq("id", projectId);
   if (updateError) {
     redirect(

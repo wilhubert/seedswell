@@ -13,6 +13,7 @@ export type Seed = {
   shipDays: number | null;
   shipUrl: string | null;
   connectedAt: Date | null;
+  githubRepo: string | null;
   watchCount: number;
 };
 
