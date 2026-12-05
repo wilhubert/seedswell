@@ -11,7 +11,7 @@ export const metadata: Metadata = {
     default: "Seedswell",
     template: "%s · Seedswell",
   },
-  description: "A public countdown board for people building software.",
+  description: "Pick 24 hours, 1 week or 30 days. Your launch climbs the public clock.",
   openGraph: {
     type: "website",
     siteName: "Seedswell",

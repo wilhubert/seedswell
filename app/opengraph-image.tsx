@@ -7,7 +7,7 @@ import OgSiteCard from "@/components/OgSiteCard";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 export const alt =
-  "Seedswell — a public countdown board for people building software.";
+  "Seedswell — pick 24 hours, 1 week or 30 days. Your launch climbs the public clock.";
 
 // The site-wide card: homepage and every page without its own
 // opengraph-image file. Colors mirror the CSS variables in
