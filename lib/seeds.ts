@@ -12,6 +12,7 @@ export type Commit = {
 export type SeedPost = {
   id: string;
   body: string;
+  imageUrl: string | null;
   createdAt: Date;
 };
 
@@ -239,11 +240,14 @@ export async function getSeedWithLog(
 
 // The numbered founder updates on the seed page: chronological, so a
 // new post appends at the bottom as number n+1 and older posts keep
-// their numbers.
+// their numbers. image_path is a storage path in the avatars bucket
+// (owner-folder file, see 0011), resolved to its public URL here so
+// the page never stores or guesses bucket URLs.
 export async function getSeedPosts(projectId: string): Promise<SeedPost[]> {
-  const { data, error } = await getSupabase()
+  const supabase = getSupabase();
+  const { data, error } = await supabase
     .from("seed_posts")
-    .select("id, body, created_at")
+    .select("id, body, image_path, created_at")
     .eq("project_id", projectId)
     .order("created_at", { ascending: true });
 
@@ -254,6 +258,10 @@ export async function getSeedPosts(projectId: string): Promise<SeedPost[]> {
   return data.map((post) => ({
     id: post.id,
     body: post.body,
+    imageUrl: post.image_path
+      ? supabase.storage.from("avatars").getPublicUrl(post.image_path).data
+          .publicUrl
+      : null,
     createdAt: new Date(post.created_at),
   }));
 }

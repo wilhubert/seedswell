@@ -178,13 +178,14 @@ export async function deleteUpdate(formData: FormData) {
   // select() asks PostgREST for the deleted row back: with RLS
   // blocking the delete (policy missing) the call "succeeds" with zero
   // rows gone, so a missing row is an explicit error, not a silent
-  // no-op that reloads the page looking unchanged.
+  // no-op that reloads the page looking unchanged. image_path comes
+  // back with the row so the storage object can be removed too.
   const { data: deleted, error: deleteError } = await supabase
     .from("seed_posts")
     .delete()
     .eq("id", postId)
     .eq("project_id", projectId)
-    .select("id");
+    .select("id, image_path");
   if (deleteError) {
     redirect(
       `/seeds/${projectId}?error=delete-failed&message=${encodeURIComponent(deleteError.message)}`
@@ -194,9 +195,35 @@ export async function deleteUpdate(formData: FormData) {
     redirect(`/seeds/${projectId}?error=delete-blocked`);
   }
 
+  const imagePath = deleted[0].image_path;
+  if (imagePath) {
+    const { error: removeError } = await supabase.storage
+      .from("avatars")
+      .remove([imagePath]);
+    if (removeError) {
+      redirect(
+        `/seeds/${projectId}?error=image-cleanup&message=${encodeURIComponent(
+          removeError.message
+        )}`
+      );
+    }
+  }
+
   revalidatePath(`/seeds/${projectId}`);
   redirect(`/seeds/${projectId}`);
 }
+
+// Optional image on a founder update: same types and 2 MB bound as
+// avatar photos, and the same server-action body limit already raised
+// in next.config.ts. The object lands in the existing avatars bucket
+// as a flat file in the uploader's own folder, so the 0010 owner-only
+// storage policies apply unchanged.
+const IMAGE_MAX_BYTES = 2 * 1024 * 1024;
+const IMAGE_TYPES: Record<string, string> = {
+  "image/png": "png",
+  "image/jpeg": "jpg",
+  "image/webp": "webp",
+};
 
 export async function postUpdate(formData: FormData) {
   const projectId = String(formData.get("project_id") ?? "");
@@ -220,12 +247,53 @@ export async function postUpdate(formData: FormData) {
     redirect(`/seeds/${projectId}?error=not-owner`);
   }
 
-  const { error: insertError } = await supabase
-    .from("seed_posts")
-    .insert({ project_id: projectId, body });
+  // The image is optional: an absent or empty file posts a text-only
+  // update exactly as before.
+  const image = formData.get("image");
+  let imagePath: string | null = null;
+  if (image instanceof File && image.size > 0) {
+    const ext = IMAGE_TYPES[image.type];
+    if (!ext) {
+      redirect(`/seeds/${projectId}?error=image-type`);
+    }
+    if (image.size > IMAGE_MAX_BYTES) {
+      redirect(`/seeds/${projectId}?error=image-size`);
+    }
+
+    // Upload before the insert: a failed upload must not leave a
+    // text row behind that was posted "with" an image it does not
+    // have. The path is the verified user's folder plus a fresh uuid —
+    // never a value from the form — so the 0010 insert policy applies.
+    imagePath = `${user.id}/post-${crypto.randomUUID()}.${ext}`;
+    const { error: uploadError } = await supabase.storage
+      .from("avatars")
+      .upload(imagePath, image, { contentType: image.type });
+    if (uploadError) {
+      redirect(
+        `/seeds/${projectId}?error=image-upload&message=${encodeURIComponent(
+          uploadError.message
+        )}`
+      );
+    }
+  }
+
+  const { error: insertError } = await supabase.from("seed_posts").insert({
+    project_id: projectId,
+    body,
+    ...(imagePath ? { image_path: imagePath } : {}),
+  });
   if (insertError) {
+    // The upload already succeeded — remove the object so a rejected
+    // post leaves nothing behind. If the removal fails too, the file
+    // orphans until the account-deletion sweep collects the folder;
+    // the row is gone either way, so nothing renders it.
+    if (imagePath) {
+      await supabase.storage.from("avatars").remove([imagePath]);
+    }
     redirect(
-      `/seeds/${projectId}?error=post-failed&message=${encodeURIComponent(insertError.message)}`
+      `/seeds/${projectId}?error=post-failed&message=${encodeURIComponent(
+        insertError.message
+      )}`
     );
   }
 

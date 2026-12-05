@@ -3,6 +3,8 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import SeedRow from "@/components/SeedRow";
 import BuildSpark, { type SparkDay } from "@/components/BuildSpark";
+import PostImagePicker from "@/components/PostImagePicker";
+import PostImage from "@/components/PostImage";
 import { avatarSrc } from "@/lib/avatar";
 import { counterLabel, DAY_MS } from "@/lib/board";
 import { getSeedPosts, getSeedWithLog, getWatchers, isWatching } from "@/lib/seeds";
@@ -21,6 +23,11 @@ const ERROR_MESSAGES: Record<string, string> = {
   "watch-failed": "Watching failed.",
   "invalid-update": "An update needs 1–280 characters.",
   "post-failed": "Posting that update failed.",
+  "image-type": "Images must be PNG, JPEG, or WebP.",
+  "image-size": "Image must be 2 MB or smaller.",
+  "image-upload": "Uploading that image failed.",
+  "image-cleanup":
+    "The update was deleted, but its image could not be removed from storage.",
   "delete-failed": "Deleting that update failed.",
   "delete-blocked":
     "Could not delete that update — apply the seed_posts delete policy (supabase/migrations/0009_seed_posts_delete.sql) to the database.",
@@ -229,6 +236,7 @@ export default async function SeedPage({
                     required
                     placeholder="What shipped, what's next, what you need…"
                   />
+                  <PostImagePicker />
                   <button className="btn composer__submit" type="submit">
                     post update
                   </button>
@@ -289,7 +297,10 @@ export default async function SeedPage({
                       </form>
                     )}
                     <span className="updates__num">{index + 1}.</span>
-                    <p className="updates__body">{post.body}</p>
+                    <div className="updates__content">
+                      <p className="updates__body">{post.body}</p>
+                      {post.imageUrl && <PostImage src={post.imageUrl} />}
+                    </div>
                   </li>
                 ))}
               </ol>

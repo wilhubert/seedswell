@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { downscaleImage } from "@/lib/downscale-image";
 
 // The picker downscales the chosen photo in the browser before it is
 // submitted: the avatar only ever renders at 162px or smaller, so a
@@ -23,30 +24,11 @@ function kilobytes(bytes: number) {
 }
 
 async function downscale(file: File): Promise<File> {
-  const bitmap = await createImageBitmap(file);
-  const scale = Math.min(1, MAX_EDGE / Math.max(bitmap.width, bitmap.height));
-  const width = Math.max(1, Math.round(bitmap.width * scale));
-  const height = Math.max(1, Math.round(bitmap.height * scale));
-  const canvas = document.createElement("canvas");
-  canvas.width = width;
-  canvas.height = height;
-  const context = canvas.getContext("2d");
-  if (!context) {
-    throw new Error("canvas 2d context unavailable");
-  }
-  context.drawImage(bitmap, 0, 0, width, height);
-  const blob = await new Promise<Blob | null>((resolve) =>
-    canvas.toBlob(resolve, "image/webp", WEBP_QUALITY),
-  );
-  if (!blob) {
-    // toBlob(null) means the browser cannot encode WebP; the caller
-    // falls back to the original file.
-    throw new Error("WebP encoding unavailable");
-  }
-  const resized = new File([blob], "avatar.webp", { type: "image/webp" });
-  // A tiny source can grow through re-encoding — keep the original
-  // when the "optimized" copy is not actually smaller.
-  return resized.size < file.size ? resized : file;
+  return downscaleImage(file, {
+    maxEdge: MAX_EDGE,
+    quality: WEBP_QUALITY,
+    name: "avatar.webp",
+  });
 }
 
 // Both inputs are nameless-to-hidden pairs: the visible picker never
