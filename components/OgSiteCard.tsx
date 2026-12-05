@@ -94,7 +94,19 @@ export default function OgSiteCard() {
             marginTop: 24,
           }}
         >
-          A public countdown board for people building software.
+          Pick 24 hours, 1 week or 30 days.
+        </div>
+        <div
+          style={{
+            fontFamily: "Rethink Sans",
+            fontWeight: 700,
+            fontSize: 42,
+            color: "#b1b1b1",
+            maxWidth: 860,
+            marginTop: 10,
+          }}
+        >
+          Your launch climbs the public clock.
         </div>
       </div>
 
