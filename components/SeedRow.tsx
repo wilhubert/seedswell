@@ -212,7 +212,11 @@ export default function SeedRow({
               {seed.owner.slice(0, 1).toUpperCase()}
             </span>
           )}
-          <span className="seed-row__owner">@{seed.owner}</span>
+          {/* title hands over the full handle when the desktop track
+              ellipsizes it. */}
+          <span className="seed-row__owner" title={`@${seed.owner}`}>
+            @{seed.owner}
+          </span>
         </Link>
       </div>
       <span className="seed-row__pushes">

@@ -301,13 +301,18 @@ a {
    cell (name, description, username) ellipsizes inside it. The card
    track is minmax(0, 330px), not a flat 330px, so between the mobile
    breakpoint and ~590px the row shrinks (the name ellipsizes) instead
-   of pushing the page sideways. */
+   of pushing the page sideways. The author track floors at 0 too
+   (minmax(0, 1fr), not a bare 1fr): a bare 1fr carries an auto floor
+   sized to its content, so a long handle widened its own column and
+   that row's pill and chip drifted out of line with the others;
+   floored at 0, the handle ellipsizes inside its track and every row
+   resolves the same track widths. */
 .seed-row:not(.seed-row--card) {
   height: 62.4px;
   padding: 0 26px 0 11px;
   display: grid;
   grid-template-columns:
-    80px minmax(0, 330px) 1fr
+    80px minmax(0, 330px) minmax(0, 1fr)
     minmax(0, 100px) minmax(0, 50px);
   align-items: center;
   column-gap: 45px;
