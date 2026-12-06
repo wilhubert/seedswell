@@ -1,6 +1,5 @@
-import { ImageResponse } from "next/og";
-import { brandFonts } from "@/lib/og-fonts";
-import OgSiteCard from "@/components/OgSiteCard";
+import { PINNED_SEED_ID } from "@/lib/board";
+import { seedCardImageResponse } from "@/lib/og-card";
 
 // 1200x630 is the size every major crawler (X, LinkedIn, Slack,
 // Discord) renders for summary_large_image cards.
@@ -10,9 +9,10 @@ export const alt =
   "Seedswell — pick 24 hours, 1 week or 30 days. Your launch climbs the public clock.";
 
 // The site-wide card: homepage and every page without its own
-// opengraph-image file. Colors mirror the CSS variables in
-// globals.css so the card reads as the same product.
+// opengraph-image file. It renders the pinned seedswell seed's card —
+// the same design and live data as /seeds/<id>/opengraph-image — and
+// falls back to the plain site card if the pinned seed ever leaves
+// the board (the pin's removal is a deliberate act; this follows it).
 export default async function OgImage() {
-  const fonts = await brandFonts();
-  return new ImageResponse(<OgSiteCard />, { ...size, fonts });
+  return seedCardImageResponse(PINNED_SEED_ID);
 }

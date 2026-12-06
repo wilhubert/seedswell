@@ -35,27 +35,32 @@ export default async function Header() {
         </svg>
         seedswell
       </Link>
-      {user ? (
-        <div className="header-actions">
-          <span className="header-user">
-            <Link
-              href={`/u/${(user.user_metadata?.user_name as string | undefined) ?? user.id}`}
-            >
-              @
-              {(user.user_metadata?.user_name as string | undefined) ?? user.id}
-            </Link>
-          </span>
-          <form action="/auth/logout" method="post">
-            <button className="btn btn--secondary" type="submit">
-              log out
-            </button>
-          </form>
-        </div>
-      ) : (
-        <a className="btn btn--secondary" href="/auth/login">
-          login
-        </a>
-      )}
+      <div className="header-actions">
+        <Link href="/blog" className="header-link">
+          blog
+        </Link>
+        {user ? (
+          <>
+            <span className="header-user">
+              <Link
+                href={`/u/${(user.user_metadata?.user_name as string | undefined) ?? user.id}`}
+              >
+                @
+                {(user.user_metadata?.user_name as string | undefined) ?? user.id}
+              </Link>
+            </span>
+            <form action="/auth/logout" method="post">
+              <button className="btn btn--secondary" type="submit">
+                log out
+              </button>
+            </form>
+          </>
+        ) : (
+          <a className="btn btn--secondary" href="/auth/login">
+            login
+          </a>
+        )}
+      </div>
     </header>
   );
 }

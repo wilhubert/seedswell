@@ -1,0 +1,117 @@
+.blog {
+  max-width: 720px;
+  margin: 50px auto 0;
+  padding: 0 24px 120px;
+}
+
+.blog h1 {
+  font-size: 24px;
+  font-weight: 800;
+}
+
+.blog__sub {
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.blog__empty {
+  margin-top: 20px;
+  color: var(--muted);
+  font-size: 16px;
+}
+
+.blog__list {
+  margin-top: 40px;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+.blog__post {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.blog__post-title {
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.blog__post:hover .blog__post-title {
+  color: var(--blue);
+}
+
+.blog__post-date {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.blog__post-summary {
+  color: var(--muted);
+  font-size: 15px;
+}
+
+/* --- Article page (shared with /blog/[slug]) --- */
+
+.post__back {
+  color: var(--blue);
+  font-weight: 700;
+  font-size: 14px;
+}
+
+.post h1 {
+  margin-top: 20px;
+  font-size: 32px;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.post__date {
+  margin-top: 10px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.markdown {
+  margin-top: 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  font-size: 16px;
+  line-height: 1.65;
+}
+
+.markdown h2 {
+  margin-top: 14px;
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.markdown ul {
+  padding-left: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.markdown blockquote {
+  border-left: 3px solid var(--blue);
+  padding-left: 14px;
+  color: var(--muted);
+}
+
+.markdown code {
+  font-family: "Red Hat Mono", monospace;
+  font-size: 14px;
+  background: var(--card);
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+
+.markdown a {
+  color: var(--blue);
+  font-weight: 700;
+}

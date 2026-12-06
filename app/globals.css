@@ -96,6 +96,16 @@ a {
   color: var(--muted);
 }
 
+.header-link {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.header-link:hover {
+  color: var(--ink);
+}
+
 .seed-row {
   display: flex;
   align-items: center;
